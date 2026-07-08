@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aether — Premium Blogging Platform</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+  <!-- Glow effects in background -->
+  <div class="blob blob-purple"></div>
+  <div class="blob blob-cyan"></div>
+
+  <!-- Navigation Bar -->
+  <header class="header">
+    <div class="nav-container">
+      <a href="#" class="logo" id="nav-logo">
+        <span class="logo-accent">Ae</span>ther
+      </a>
+      
+      <nav class="nav-links">
+        <a href="#" class="nav-item active" id="nav-home"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="#write" class="nav-item auth-only hidden" id="nav-write"><i class="fa-solid fa-pen-nib"></i> Write</a>
+      </nav>
+
+      <div class="nav-actions" id="nav-actions">
+        <!-- Will be dynamically populated by app.js (Login button or Profile dropdown) -->
+        <a href="#auth" class="btn btn-primary" id="btn-login-nav">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View Container -->
+  <main id="app">
+    <!-- View content injected here by app.js -->
+    <div class="loader-container">
+      <div class="loader"></div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <p>&copy; 2026 Aether. Built for full-stack excellence.</p>
+      <div class="footer-socials">
+        <a href="#"><i class="fa-brands fa-github"></i></a>
+        <a href="#"><i class="fa-brands fa-twitter"></i></a>
+        <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Notification Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ======================================================== -->
+  <!-- SPA View Templates (Hidden from DOM until loaded) -->
+  <!-- ======================================================== -->
+
+  <!-- 1. HOME VIEW TEMPLATE -->
+  <template id="tpl-home">
+    <div class="home-view">
+      <!-- Featured Post Banner (Will be populated dynamically if posts exist) -->
+      <section class="featured-section" id="featured-post-container">
+        <!-- Rendered by JS -->
+      </section>
+
+      <!-- Search and Filter Panel -->
+      <section class="filter-panel glass-panel">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" id="search-input" placeholder="Search articles, topics...">
+        </div>
+        
+        <div class="categories-pill-box" id="categories-container">
+          <button class="pill active" data-category="All">All</button>
+          <button class="pill" data-category="Technology">Technology</button>
+          <button class="pill" data-category="Design">Design</button>
+          <button class="pill" data-category="Coding">Coding</button>
+        </div>
+      </section>
+
+      <!-- Post Feed Grid -->
+      <section class="posts-grid-section">
+        <h2 class="section-title">Latest Perspectives</h2>
+        <div class="posts-grid" id="posts-grid-container">
+          <!-- Post cards injected here -->
+        </div>
+        <div class="no-results hidden" id="no-results-message">
+          <i class="fa-solid fa-newspaper"></i>
+          <p>No publications found matching your selection.</p>
+        </div>
+      </section>
+    </div>
+  </template>
+
+  <!-- 2. POST DETAIL VIEW TEMPLATE -->
+  <template id="tpl-post-detail">
+    <div class="post-detail-view">
+      <div class="back-nav">
+        <a href="#" class="btn-back"><i class="fa-solid fa-arrow-left-long"></i> Back to feed</a>
+      </div>
+
+      <article class="post-article glass-panel" id="detail-article-container">
+        <!-- Post content injected here -->
+      </article>
+
+      <!-- Comments Section -->
+      <section class="comments-section glass-panel">
+        <h3>Discussion (<span id="comments-count">0</span>)</h3>
+        
+        <!-- Add Comment Form -->
+        <div class="comment-input-area" id="comment-form-container">
+          <!-- Will show form if authenticated, otherwise signup CTA -->
+        </div>
+
+        <!-- Comments Feed -->
+        <div class="comments-feed" id="comments-feed-container">
+          <!-- Comments list injected here -->
+        </div>
+      </section>
+    </div>
+  </template>
+
+  <!-- 3. EDITOR VIEW TEMPLATE (Create & Edit Post) -->
+  <template id="tpl-editor">
+    <div class="editor-view">
+      <div class="back-nav">
+        <a href="#" class="btn-back"><i class="fa-solid fa-arrow-left-long"></i> Cancel</a>
+      </div>
+
+      <div class="editor-container glass-panel">
+        <h2 id="editor-title">Draft New Publication</h2>
+        
+        <form id="editor-form">
+          <div class="form-group">
+            <label for="post-title">Article Title</label>
+            <input type="text" id="post-title" name="title" placeholder="Enter a descriptive title..." required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="post-category">Category</label>
+              <select id="post-category" name="category" required>
+                <option value="" disabled selected>Select category...</option>
+                <option value="Technology">Technology</option>
+                <option value="Design">Design</option>
+                <option value="Coding">Coding</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label>Cover Visual</label>
+              <div class="cover-visual-preview" id="cover-preview">
+                Preview of visual header
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="post-content">Body Content (Markdown Supported)</label>
+            <textarea id="post-content" name="content" rows="12" placeholder="Write your thoughts here..." required></textarea>
+          </div>
+
+          <div class="editor-actions">
+            <button type="submit" class="btn btn-primary" id="btn-save-post">Publish Article</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </template>
+
+  <!-- 4. AUTHENTICATION VIEW TEMPLATE -->
+  <template id="tpl-auth">
+    <div class="auth-view">
+      <div class="auth-card glass-panel" id="auth-card">
+        
+        <!-- Toggle Tabs -->
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tab-login" onclick="toggleAuthTab('login')">Sign In</button>
+          <button class="auth-tab" id="tab-register" onclick="toggleAuthTab('register')">Register</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form">
+          <div class="form-group">
+            <label for="login-username">Username or Email</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-user input-icon"></i>
+              <input type="text" id="login-username" name="emailOrUsername" placeholder="e.g. sarah_dev" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-lock input-icon"></i>
+              <input type="password" id="login-password" name="password" placeholder="••••••••" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Sign In to Account</button>
+        </form>
+
+        <!-- Register Form (Hidden initially) -->
+        <form id="register-form" class="auth-form hidden">
+          <div class="form-group">
+            <label for="reg-username">Username</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-user input-icon"></i>
+              <input type="text" id="reg-username" name="username" placeholder="e.g. josh_code" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-email">Email Address</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-envelope input-icon"></i>
+              <input type="email" id="reg-email" name="email" placeholder="e.g. josh@aether.io" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-password">Password</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-lock input-icon"></i>
+              <input type="password" id="reg-password" name="password" placeholder="Min. 6 characters" required minlength="6">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+        </form>
+
+      </div>
+    </div>
+  </template>
+
+  <!-- Main JavaScript App Code -->
+  <script src="/js/app.js"></script>
+</body>
+</html>
